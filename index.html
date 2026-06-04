@@ -1,0 +1,137 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Secure Demo — Login</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent:#6ee7b7;
+      --muted:#97a0b9;
+      --glass: rgba(255,255,255,0.04);
+      --glass-2: rgba(255,255,255,0.02);
+      --radius:14px;
+      --shadow: 0 10px 30px rgba(2,6,23,0.6);
+      --glass-border: rgba(255,255,255,0.04);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;color:#e6eef8;background:linear-gradient(180deg,#071027 0%,var(--bg) 100%);-webkit-font-smoothing:antialiased}
+    .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:40px}
+    .card{
+      width:100%;
+      max-width:420px;
+      background:linear-gradient(180deg,var(--card),rgba(8,15,26,0.9));
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:28px;
+      border:1px solid var(--glass-border);
+      backdrop-filter: blur(6px) saturate(120%);
+      overflow:hidden;
+    }
+    .brand{
+      display:flex;gap:12px;align-items:center;margin-bottom:18px;
+    }
+    .logo{
+      width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#4fd1c5);display:flex;align-items:center;justify-content:center;color:#06202a;font-weight:700;font-size:18px;box-shadow:0 6px 18px rgba(86,220,170,0.12);
+    }
+    h1{margin:0;font-size:20px}
+    p.lead{margin:4px 0 18px;color:var(--muted);font-size:13px}
+    form{display:grid;gap:12px}
+    .field{position:relative}
+    label.field-label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+    input[type="password"]{
+      width:100%;padding:12px 44px 12px 12px;border-radius:10px;border:1px solid var(--glass);background:linear-gradient(180deg,var(--glass),var(--glass-2));color:inherit;font-size:15px;outline:none;transition:box-shadow .18s, border-color .18s;
+    }
+    input[type="password"]:focus{box-shadow:0 6px 18px rgba(25,120,100,0.08);border-color:rgba(110,231,183,0.35)}
+    .icon{
+      position:absolute;right:10px;top:36px;width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;user-select:none;
+    }
+    button{
+      display:inline-block;padding:10px 14px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--accent),#34c7b0);color:#04201b;font-weight:600;font-size:15px;cursor:pointer;box-shadow:0 8px 20px rgba(52,199,176,0.12);transition:transform .14s ease,box-shadow .14s;
+    }
+    button:active{transform:translateY(1px) scale(.998)}
+    .msg{
+      margin-top:12px;padding:12px;border-radius:10px;background:rgba(255,255,255,0.02);color:var(--muted);font-size:14px;min-height:44px;display:flex;align-items:center;gap:10px;word-break:break-word;
+    }
+    .success{background:linear-gradient(90deg, rgba(110,231,183,0.06), rgba(52,199,176,0.03));color:var(--accent);border:1px solid rgba(110,231,183,0.06)}
+    .error{background:linear-gradient(90deg, rgba(255,100,100,0.03), rgba(255,80,80,0.02));color:#ffb3b3;border:1px solid rgba(255,80,80,0.04)}
+    .footer{margin-top:16px;color:var(--muted);font-size:13px;text-align:center}
+    @media (max-width:480px){.card{padding:20px;border-radius:12px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="main" aria-labelledby="t">
+      <div class="brand">
+        <div class="logo">S</div>
+        <div>
+          <h1 id="t">Secure</h1>
+          <p class="lead">Введите пароль.</p>
+        </div>
+      </div>
+
+      <form id="loginForm" autocomplete="off" novalidate>
+        <div class="field">
+          <label class="field-label" for="pwd">Пароль</label>
+          <input id="pwd" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password" required aria-describedby="hint" />
+          <div class="icon" title="Пароль">🔒</div>
+        </div>
+
+        <div style="display:flex;gap:10px;align-items:center">
+          <button type="submit">Войти</button>
+          <div style="margin-left:auto;color:var(--muted);font-size:13px">1.0v</div>
+        </div>
+
+        <div id="msg" class="msg" aria-live="polite"></div>
+      </form>
+
+      <div class="footer">А какой пароль уже секрет</div>
+    </div>
+  </div>
+
+  <script>
+    // ВАЖНО: демонстрация. Пароль хранится в коде и представляет угрозу безопасности в реальном проекте.
+    const CORRECT = 'msg.textcontent';
+    const SHOW_TEXT = '67sigmaghitsaeremix';
+
+    const form = document.getElementById('loginForm');
+    const pwd = document.getElementById('pwd');
+    const msg = document.getElementById('msg');
+
+    function show(text, kind='') {
+      msg.textContent = text;
+      msg.className = 'msg' + (kind ? ' ' + kind : '');
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = pwd.value.trim();
+      if (!v) { show('Введите пароль', 'error'); return; }
+      if (v === CORRECT) {
+        // небольшой эффект и показ текста
+        show('Успешно! Загружаем...', 'success');
+        setTimeout(() => {
+          show(SHOW_TEXT, 'success');
+          pwd.value = '';
+        }, 450);
+      } else {
+        show('Неверный пароль', 'error');
+        pwd.value = '';
+        pwd.focus();
+      }
+    });
+
+    // Мелкие UX-улучшения
+    pwd.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        // форма отправится сама
+      }
+    });
+
+    // Предотвращаем автозаполнение имени поля и правый клик (демо)
+    pwd.addEventListener('contextmenu', e => e.preventDefault());
+  </script>
+</body>
+</html>
